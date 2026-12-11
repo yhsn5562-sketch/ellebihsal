@@ -28,11 +28,14 @@ SITE_TAGLINE = "أخبار مصر وفلسطين ببساطة، من غير إش
 SITE_DESC = "ملخصات سريعة لأهم اللي بيحصل في مصر وفلسطين، بالمصدر وبتاريخ الخبر."
 FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61597179566743"
 
-# رابط الموقع بعد النشر على GitHub Pages، مثال:
-#     SITE_URL = "https://username.github.io/elli-byhsal"
-# لو سيبته فاضي، الموقع بيشتغل عادي خالص، بس معاينة اللينك على فيسبوك
-# هتطلع من غير صورة. املأه بعد أول نشر لو حبيت.
-SITE_URL = ""
+# رابط الموقع بعد النشر على GitHub Pages.
+# لو سيبته فاضي، الموقع بيشتغل عادي خالص، بس وسوم المعاينة (Open Graph)
+# مش هتتكتب.
+SITE_URL = "https://yhsn5562-sketch.github.io/ellebihsal"
+
+# اسم صورة المعاينة لو رفعتها في فولدر الموقع على GitHub، مثال: "cover.png".
+# سيبها فاضية لو مفيش صورة، عشان مايبقاش فيه لينك لصورة مش موجودة.
+OG_IMAGE = ""
 
 # ==============================================================
 
@@ -91,8 +94,9 @@ def head(page_title, description, og_type="website", page_file=None):
     if SITE_URL:
         base = SITE_URL.rstrip("/") + "/"
         tags.append(f'<meta property="og:url" content="{esc(base + (page_file or ""))}">')
-        tags.append(f'<meta property="og:image" content="{esc(base + "cover.png")}">')
-        tags.append(f'<meta name="twitter:image" content="{esc(base + "cover.png")}">')
+        if OG_IMAGE:
+            tags.append(f'<meta property="og:image" content="{esc(base + OG_IMAGE)}">')
+            tags.append(f'<meta name="twitter:image" content="{esc(base + OG_IMAGE)}">')
     return "\n  ".join(tags)
 
 
