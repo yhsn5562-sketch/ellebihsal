@@ -14,6 +14,7 @@
 """
 
 import datetime
+import hashlib
 import html
 import json
 import pathlib
@@ -72,8 +73,9 @@ def one_line(text, limit=180):
     return flat if len(flat) <= limit else flat[: limit - 1].rstrip() + "…"
 
 
-def head(page_title, description, og_type="website", page_file=None):
+def head(page_title, description, og_type="website", page_file=None, style_version=""):
     """كل وسوم الهيد: عربي، موبايل، ووسوم Open Graph للمعاينة على فيسبوك."""
+    style_href = "style.css" + (f"?v={style_version}" if style_version else "")
     tags = [
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
@@ -89,7 +91,7 @@ def head(page_title, description, og_type="website", page_file=None):
         '<meta property="og:locale" content="ar_EG">',
         '<meta name="twitter:card" content="summary">',
         '<link rel="icon" href="favicon.svg" type="image/svg+xml">',
-        '<link rel="stylesheet" href="style.css">',
+        f'<link rel="stylesheet" href="{esc(style_href)}">',
     ]
     if SITE_URL:
         base = SITE_URL.rstrip("/") + "/"
@@ -184,11 +186,12 @@ def post_page(post):
     number = int(post["id"])
     page_title = f"{post['title']} | {SITE_NAME}"
     description = one_line(post.get("summary") or post["body"][0])
+    style_version = hashlib.sha256((HERE / "style.css").read_bytes()).hexdigest()[:12] if post.get("correction") else ""
     return f"""{MARKER}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  {head(page_title, description, "article", f"post-{number}.html")}
+  {head(page_title, description, "article", f"post-{number}.html", style_version)}
 </head>
 <body>
   {header()}
