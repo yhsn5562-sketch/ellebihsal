@@ -172,6 +172,14 @@ def index_page(posts):
 
 
 def post_page(post):
+    correction_text = esc(post.get("correction", ""))
+    correction = ""
+    if correction_text:
+        correction = f"""      <aside class="correction-box" aria-label="تصحيح">
+        <h2>تصحيح</h2>
+        <p>{correction_text}</p>
+      </aside>
+"""
     paragraphs = "\n".join(f"      <p>{esc(part)}</p>" for part in post["body"])
     number = int(post["id"])
     page_title = f"{post['title']} | {SITE_NAME}"
@@ -189,7 +197,7 @@ def post_page(post):
     <article class="post">
       <h1>{esc(post['title'])}</h1>
       <p class="meta"><time datetime="{esc(post['date'])}">{fmt_date(post['date'])}</time><span class="sep">·</span><span>{esc(post['source_name'])}</span></p>
-{paragraphs}
+{correction}{paragraphs}
       <div class="source-box">
         <p class="source-label">المصدر</p>
         <p><a href="{esc(post['source_url'])}" target="_blank" rel="noopener noreferrer">{esc(post['source_name'])}</a></p>
