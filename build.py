@@ -228,6 +228,28 @@ def post_page(post):
 """
 
 
+def sitemap_page(posts):
+    """Generate the sitemap from the same canonical site URL and post list."""
+    base = SITE_URL.rstrip("/")
+    today = datetime.date.today().isoformat()
+    entries = [
+        (base + "/", today),
+        (base + "/about.html", "2026-12-22"),
+    ]
+    for post in sorted(posts, key=lambda item: int(item["id"])):
+        entries.append((base + f"/post-{int(post['id'])}.html", str(post["date"])))
+    urls = "\n".join(
+        f"  <url><loc>{esc(loc)}</loc><lastmod>{esc(lastmod)}</lastmod></url>"
+        for loc, lastmod in entries
+    )
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{urls}\n"
+        "</urlset>\n"
+    )
+
+
 def main():
     if not POSTS_FILE.exists():
         sys.exit("مش لاقي ملف posts.json جنب build.py")
@@ -264,6 +286,7 @@ def main():
     for post in posts:
         name = f"post-{int(post['id'])}.html"
         (HERE / name).write_text(post_page(post), encoding="utf-8")
+    (HERE / "sitemap.xml").write_text(sitemap_page(posts), encoding="utf-8")
 
     # نمسح صفحات بوستات قديمة اتمسحت من posts.json (الصفحات اللي ولّدها السكريبت بس)
     keep = set(ids)
