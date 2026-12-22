@@ -29,6 +29,7 @@ SITE_TAGLINE = "أخبار مصر وفلسطين ببساطة، من غير إش
 SITE_DESC = "ملخصات سريعة لأهم اللي بيحصل في مصر وفلسطين، بالمصدر وبتاريخ الخبر."
 FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61597179566743"
 TIKTOK_URL = "https://www.tiktok.com/@ellibyhsal"
+X_URL = "https://x.com/ellibyhsal"
 
 # رابط الموقع بعد النشر على GitHub Pages.
 # لو سيبته فاضي، الموقع بيشتغل عادي خالص، بس وسوم المعاينة (Open Graph)
@@ -123,6 +124,7 @@ def footer():
     <div class="wrap">
       <p>تابعنا على فيسبوك: <a href="{esc(FACEBOOK_URL)}" target="_blank" rel="noopener">صفحة «{esc(SITE_NAME)}»</a></p>
       <p>تابعنا على تيك توك: <a href="{esc(TIKTOK_URL)}" target="_blank" rel="noopener">@ellibyhsal</a></p>
+      <p>تابعنا على إكس (تويتر): <a href="{esc(X_URL)}" target="_blank" rel="noopener">@ellibyhsal</a></p>
       <p>© {year} {esc(SITE_NAME)}</p>
     </div>
   </footer>"""
