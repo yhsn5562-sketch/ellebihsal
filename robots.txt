@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yhsn5562-sketch.github.io/ellebihsal/sitemap.xml
