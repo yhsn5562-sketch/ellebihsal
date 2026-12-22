@@ -182,11 +182,19 @@ def post_page(post):
         <p>{correction_text}</p>
       </aside>
 """
-    paragraphs = "\n".join(f"      <p>{esc(part)}</p>" for part in post["body"])
+    paragraphs = "\n".join(f"      <p>{esc(part).replace(chr(10), '<br>')}</p>" for part in post["body"])
     number = int(post["id"])
     page_title = f"{post['title']} | {SITE_NAME}"
     description = one_line(post.get("summary") or post["body"][0])
     style_version = hashlib.sha256((HERE / "style.css").read_bytes()).hexdigest()[:12] if post.get("correction") else ""
+    source_items = post.get("source_links")
+    if source_items is None:
+        source_items = [{"name": post["source_name"], "url": post["source_url"]}]
+    linked_sources = [
+        f'<a href="{esc(item["url"])}" target="_blank" rel="noopener noreferrer">{esc(item.get("name") or post["source_name"])}</a>'
+        for item in source_items if item.get("url")
+    ]
+    source_content = " · ".join(linked_sources) if linked_sources else f"<span>{esc(post['source_name'])}</span>"
     return f"""{MARKER}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -203,7 +211,7 @@ def post_page(post):
 {correction}{paragraphs}
       <div class="source-box">
         <p class="source-label">المصدر</p>
-        <p><a href="{esc(post['source_url'])}" target="_blank" rel="noopener noreferrer">{esc(post['source_name'])}</a></p>
+        <p>{source_content}</p>
       </div>
       <p class="back"><a href="index.html">كل البوستات</a></p>
     </article>
@@ -230,9 +238,11 @@ def main():
     for index, post in enumerate(posts, 1):
         if not isinstance(post, dict):
             sys.exit(f"البوست رقم {index} في القايمة مش مكتوب صح.")
-        for key in ("id", "title", "date", "source_name", "source_url", "body"):
+        for key in ("id", "title", "date", "source_name", "body"):
             if not str(post.get(key, "")).strip():
                 sys.exit(f"البوست رقم {index} ناقصه الحقل: {key}")
+        if not post.get("source_url") and "source_links" not in post:
+            sys.exit(f"البوست رقم {index} لازم له رابط مصدر أو قائمة مصدر صريحة.")
         if isinstance(post["body"], str):
             post["body"] = [part.strip() for part in post["body"].split("\n\n") if part.strip()]
         if not post["body"]:
