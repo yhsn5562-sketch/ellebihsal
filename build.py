@@ -98,6 +98,8 @@ def head(page_title, description, og_type="website", page_file=None, style_versi
     if SITE_URL:
         base = SITE_URL.rstrip("/") + "/"
         tags.append(f'<meta property="og:url" content="{esc(base + (page_file or ""))}">')
+        canonical = base if page_file in (None, "", "index.html") else base + page_file
+        tags.append(f'<link rel="canonical" href="{esc(canonical)}">')
         if OG_IMAGE:
             tags.append(f'<meta property="og:image" content="{esc(base + OG_IMAGE)}">')
             tags.append(f'<meta name="twitter:image" content="{esc(base + OG_IMAGE)}">')
