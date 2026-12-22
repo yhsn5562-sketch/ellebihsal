@@ -136,13 +136,15 @@ def card(post):
     """كارت البوست في الصفحة الرئيسية. الكارت كله لينك عشان يبقى سهل على الموبايل."""
     badge = '<span class="badge">مثال</span>' if post.get("example") else ""
     number = int(post["id"])
+    source_meta = f'<span class="sep">·</span><span>{esc(post["source_name"])}</span>' if post.get("source_name") else ""
     return f"""      <li>
         <a class="card" href="post-{number}.html">
           {badge}<h2>{esc(post['title'])}</h2>
           <p class="summary">{esc(post.get('summary', ''))}</p>
-          <p class="meta"><time datetime="{esc(post['date'])}">{fmt_date(post['date'])}</time><span class="sep">·</span><span>{esc(post['source_name'])}</span></p>
+          <p class="meta"><time datetime="{esc(post['date'])}">{fmt_date(post['date'])}</time>{source_meta}</p>
         </a>
       </li>"""
+
 
 
 def index_page(posts):
@@ -201,6 +203,26 @@ def post_page(post):
         for item in source_items if item.get("url")
     ]
     source_content = " · ".join(linked_sources) if linked_sources else f"<span>{esc(post['source_name'])}</span>"
+    source_box = ""
+    if post.get("source_name") or linked_sources:
+        source_box = f"""      <div class="source-box">
+        <p class="source-label">المصدر</p>
+        <p>{source_content}</p>
+      </div>
+"""
+    post_link_items = []
+    for item in post.get("post_links", []):
+        if item.get("url"):
+            label = item.get("label") or "المنشور على فيسبوك"
+            post_link_items.append(f'<a href="{esc(item["url"])}" target="_blank" rel="noopener noreferrer">{esc(label)}</a>')
+    post_links_box = ""
+    if post_link_items:
+        post_links_box = f"""      <div class="source-box">
+        <p class="source-label">روابط البوستات</p>
+        <p>{" · ".join(post_link_items)}</p>
+      </div>
+"""
+    source_meta = f'<span class="sep">·</span><span>{esc(post["source_name"])}</span>' if post.get("source_name") else ""
     return f"""{MARKER}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -213,19 +235,16 @@ def post_page(post):
     <p class="back"><a href="index.html">كل البوستات</a></p>
     <article class="post">
       <h1>{esc(post['title'])}</h1>
-      <p class="meta"><time datetime="{esc(post['date'])}">{fmt_date(post['date'])}</time><span class="sep">·</span><span>{esc(post['source_name'])}</span></p>
+      <p class="meta"><time datetime="{esc(post['date'])}">{fmt_date(post['date'])}</time>{source_meta}</p>
 {correction}{paragraphs}
-      <div class="source-box">
-        <p class="source-label">المصدر</p>
-        <p>{source_content}</p>
-      </div>
-      <p class="back"><a href="index.html">كل البوستات</a></p>
+{post_links_box}{source_box}      <p class="back"><a href="index.html">كل البوستات</a></p>
     </article>
   </main>
   {footer()}
 </body>
 </html>
 """
+
 
 
 def sitemap_page(posts):
@@ -266,7 +285,7 @@ def main():
     for index, post in enumerate(posts, 1):
         if not isinstance(post, dict):
             sys.exit(f"البوست رقم {index} في القايمة مش مكتوب صح.")
-        for key in ("id", "title", "date", "source_name", "body"):
+        for key in ("id", "title", "date", "body"):
             if not str(post.get(key, "")).strip():
                 sys.exit(f"البوست رقم {index} ناقصه الحقل: {key}")
         if not post.get("source_url") and "source_links" not in post:
